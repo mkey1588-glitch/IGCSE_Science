@@ -82,10 +82,35 @@ export const tierOK = (objId) => state.settings.tier === 'extended' || OBJ[objId
 /** Is this work required of the learner? Supplement work is an optional extra on the Core tier. */
 export const requiredFor = (ids) => state.settings.tier === 'extended' || !isSupplement(ids);
 
+const OLD_GEN = /^gen-([A-Z]\d+(?:\.\d+)*)-/; // Round 1: 'gen-P1.4-0.31…', a random number
+const NEW_GEN = /^gen:([A-Z]\d+(?:\.\d+)*):/; // since Round 1.1: 'gen:P1.4:icxzmv', from the wording
+/**
+ * How many different questions a list of right-first-time answer keys proves. A key names its question, so
+ * different keys are different questions, with one exception: Round 1 saved a generated question under a random
+ * key, which cannot say which question it was. An old key and a new key from the same sub-topic may be the same
+ * question, so together they prove only as many questions as the larger group of the two. Old keys still count
+ * among themselves as Round 1 counted them, so a returning learner keeps the levels they had. A question-bank or
+ * lab key is never a generated question, so it always counts.
+ */
+export function provenQuestions(keys = []) {
+  let n = 0;
+  const generated = new Map(); // sub-topic -> [old keys, new keys]
+  for (const k of new Set(keys)) {
+    const old = OLD_GEN.exec(k), now = !old && NEW_GEN.exec(k);
+    if (!old && !now) { n++; continue; }
+    const sub = (old || now)[1];
+    const g = generated.get(sub) || [0, 0];
+    g[old ? 0 : 1]++;
+    generated.set(sub, g);
+  }
+  for (const [olds, news] of generated.values()) n += Math.max(olds, news);
+  return n;
+}
+
 /** Mastery level from evidence: one correct answer or practical work is "practised"; mastery needs more. */
 export function levelOf(e) {
   if (!e) return 0;
-  const right = e.c ? e.c.length : 0;
+  const right = provenQuestions(e.c);
   if (right >= 2 || (right >= 1 && e.p)) return 3;
   if (right >= 1 || e.p) return 2;
   return e.v || e.w ? 1 : 0;

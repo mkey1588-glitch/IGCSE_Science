@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { freshGame, flush, seedRandom, setSlider, choose, clickButton } from './helpers/harness.js';
+import { freshGame, flush, seedRandom, setSlider, setSelect, choose, clickButton, answer, stepStates } from './helpers/harness.js';
 
 // Practical evidence comes from what the learner does at the bench; answers are answer evidence only.
 const { META } = await import('../../src/lab/registry.js');
@@ -115,5 +115,59 @@ describe('the hands-on work is what credits practical evidence', () => {
     await ctx.advance(0.3);
     expect(ctx.state.evidence['P1.2.13'].p).toBe(1);
     expect(practicalIds(ctx)).toEqual(['P1.2.13']);
+  });
+});
+
+describe('Light Bench → Prism: practical evidence needs the apparatus, not the answers', () => {
+  async function prism() {
+    const ctx = await freshGame();
+    await ctx.game.lab.open('optics');
+    ctx.game.lab.active.setTab('prism');
+    await flush();
+    await ctx.advance(0.3);
+    return { ctx, el: ctx.game.lab.ui.el };
+  }
+  const ALL_ANSWERS = [
+    ['splits into colours', 'each colour (frequency) is refracted by a slightly different amount'],
+    ['highest frequency', 'Violet'],
+    ['red light only', 'bends the light but produces no spectrum'],
+  ];
+
+  it('opening the tab, choosing Violet and answering the highest-frequency question give no practical evidence', async () => {
+    const { ctx, el } = await prism();
+    expect(stepStates(el)).toEqual([false, false, false]); // opening the tab does none of the work
+    setSelect(el, 'Most refracted colour', 'violet'); // the dropdown is an answer, a guided check
+    expect(stepStates(el)[1]).toBe(true);
+    answer(el, [['highest frequency', 'Violet']]);
+    expect(ctx.state.evidence['P3.2.4.2'].p).toBeUndefined();
+    expect(ctx.state.evidence['P3.2.4.1']?.p).toBeUndefined();
+    expect(practicalIds(ctx)).toEqual([]);
+    expect(ctx.state.mastery['P3.2.4.2']).toBe(2); // one answer: practised, not mastered
+  });
+
+  it('comparing white light with red light only is the hands-on step: it credits dispersion (P3.2.4.1), never the colour order', async () => {
+    const { ctx, el } = await prism();
+    setSlider(el, 'Ray angle', 60); // turning the ray alone is not the comparison
+    expect(stepStates(el)[0]).toBe(false);
+    expect(practicalIds(ctx)).toEqual([]);
+    choose(el, 'Light', 'Red light only');
+    expect(stepStates(el)[0]).toBe(true);
+    expect(practicalIds(ctx)).toEqual(['P3.2.4.1']);
+    expect([...el.querySelectorAll('.note')].map((n) => n.textContent).join('\n')).toMatch(/Red light alone is refracted but not split/);
+  });
+
+  it('a learner can still complete the Prism tab with its controls', async () => {
+    const { ctx, el } = await prism();
+    choose(el, 'Light', 'Red light only');
+    choose(el, 'Light', 'White light');
+    setSelect(el, 'Most refracted colour', 'red');
+    expect(stepStates(el)[1]).toBe(false); // a wrong choice does not tick it
+    setSelect(el, 'Most refracted colour', 'violet');
+    answer(el, ALL_ANSWERS);
+    expect(stepStates(el)).toEqual([true, true, true]);
+    expect(ctx.state.exps.optics.goals.prism).toBe(true);
+    expect(practicalIds(ctx)).toEqual(['P3.2.4.1']);
+    expect(ctx.state.mastery['P3.2.4.1']).toBe(3); // practical work and an answer
+    expect(ctx.state.mastery['P3.2.4.2']).toBe(2); // answers only
   });
 });

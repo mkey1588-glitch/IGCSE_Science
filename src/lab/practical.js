@@ -97,7 +97,9 @@ export const PRACTICAL = {
     reflect: ['P3.2.1.1', 'P3.2.1.3'], // angles of incidence and reflection recorded
     refract: ['P3.2.2.1', 'P3.2.2.2', 'P3.2.2.3'], // angles through a glass block measured
     lens: ['P3.2.3.1', 'P3.2.3.2', 'P3.2.3.4'], // principal focus found; images beyond 2F and between F and 2F
-    prism: ['P3.2.4.1', 'P3.2.4.2'], // white light dispersed; colours ordered
+    // white light dispersed, compared with red light only. The order of the colours (P3.2.4.2) is not shown by
+    // the apparatus: choosing the most refracted colour and the frequency question are answers
+    prism: ['P3.2.4.1'],
   },
   sound: { main: ['P3.4.2', 'P3.4.3', 'P3.4.4', 'P3.4.5', 'P3.4.6', 'P3.4.7'] }, // oscilloscope traces; hearing limits; bell jar; echo timing
   electromag: {

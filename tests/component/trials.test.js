@@ -1,4 +1,4 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi } from 'vitest';
 import { freshGame, seedRandom, setSlider, choose, clickButton, answer, stepStates } from './helpers/harness.js';
 
 const rows = (el, section) => {
@@ -140,6 +140,8 @@ describe('Pondweed Lab: comparisons only use counts made under matching conditio
     const { el, count } = await pondweed(32);
     await count(10, 'Medium', 25); await count(10, 'High', 35);
     expect(stepStates(el)[2]).toBe(false);
+    expect(notes(el)).not.toMatch(/Fair CO₂ comparison/);
+    expect(notes(el)).toMatch(/same lamp distance and temperature/i);
   });
 
   it('a pair with the same distance and temperature and different CO₂ earns it', async () => {
@@ -155,6 +157,58 @@ describe('Pondweed Lab: comparisons only use counts made under matching conditio
     expect(stepStates(el)[1]).toBe(false); // four distances, but at three CO₂ levels
     await count(20, 'Medium'); await count(40, 'Medium');
     expect(stepStates(el)[1]).toBe(true);
+  });
+});
+
+describe('Pondweed Lab: the CO₂ comparison is explained from its two readings, whichever came first', () => {
+  /** Pondweed Lab where every count has the same counting error, so a pair gives the same readings in either order. */
+  async function pondweed() {
+    const ctx = await freshGame();
+    await ctx.game.lab.open('photosynthesis');
+    const el = ctx.game.lab.ui.el;
+    const count = async (d, co2, T = 25) => {
+      setSlider(el, 'Lamp distance', d); choose(el, 'CO₂ (sodium hydrogencarbonate)', co2); setSlider(el, 'Water temperature', T);
+      const error = vi.spyOn(Math, 'random').mockReturnValue(0.25); // the count is fixed when counting starts
+      clickButton(el, 'Count bubbles');
+      error.mockRestore();
+      await ctx.advance(5.5);
+    };
+    return { ctx, el, count };
+  }
+  const fair = (el) => [...el.querySelectorAll('.note')].map((n) => n.textContent).filter((t) => /Fair CO₂ comparison/.test(t));
+  const readings = (el) => rows(el, 'Results').map((r) => [r[2], +r[4]]);
+
+  it('Medium → High and High → Medium at 10 cm and 25 °C: both earn the comparison, and 42 → 61 is explained as an increase', async () => {
+    const up = await pondweed();
+    await up.count(10, 'Medium'); await up.count(10, 'High');
+    const down = await pondweed();
+    await down.count(10, 'High'); await down.count(10, 'Medium');
+    expect(readings(up.el)).toEqual([['medium', 42], ['high', 61]]);
+    expect(readings(down.el)).toEqual([['high', 61], ['medium', 42]]);
+    for (const { el } of [up, down]) {
+      expect(stepStates(el)[2]).toBe(true);
+      expect(fair(el)).toEqual(['Fair CO₂ comparison at 10 cm and 25 °C: medium CO₂ → 42, high CO₂ → 61 bubbles/min. Raising the CO₂ increased the rate, so CO₂ was the limiting factor with medium CO₂. In the count with high CO₂, the limiting factor was light intensity: moving the lamp closer would raise the rate further.']);
+      expect(fair(el)[0]).not.toMatch(/little difference/);
+    }
+  });
+
+  it('with the lamp at 20 cm light limits both counts: "little difference", in either order', async () => {
+    const up = await pondweed();
+    await up.count(20, 'Medium'); await up.count(20, 'High');
+    const down = await pondweed();
+    await down.count(20, 'High'); await down.count(20, 'Medium');
+    expect(readings(up.el)).toEqual([['medium', 15], ['high', 15]]);
+    for (const { el } of [up, down]) {
+      expect(stepStates(el)[2]).toBe(true);
+      expect(fair(el)).toEqual(['Fair CO₂ comparison at 20 cm and 25 °C: medium CO₂ → 15, high CO₂ → 15 bubbles/min. Raising the CO₂ made little difference: another factor was limiting the rate. In the count with high CO₂, the limiting factor was light intensity: moving the lamp closer would raise the rate further.']);
+    }
+  });
+
+  it('no added CO₂ against low CO₂: an increase, with CO₂ still the limiting factor in the higher-CO₂ count', async () => {
+    const { el, count } = await pondweed();
+    await count(10, 'Low'); await count(10, 'None');
+    expect(readings(el)).toEqual([['low', 24], ['none', 7]]);
+    expect(fair(el)).toEqual(['Fair CO₂ comparison at 10 cm and 25 °C: no added CO₂ → 7, low CO₂ → 24 bubbles/min. Raising the CO₂ increased the rate, so CO₂ was the limiting factor with no added CO₂. In the count with low CO₂, CO₂ was still the limiting factor.']);
   });
 });
 

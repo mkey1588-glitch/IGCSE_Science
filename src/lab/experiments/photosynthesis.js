@@ -117,12 +117,29 @@ export default class Photosynthesis extends Experiment {
     if (new Set(atGraphT.map((t) => t.d)).size >= 4) this.st.done(1);
     const pair = this.trials.find((t) => t !== trial && t.d === trial.d && t.T === trial.T && t.C !== trial.C);
     if (pair && !this.st.isDone(2)) {
-      const [lo, hi] = [pair, trial].sort((a, b) => a.C - b.C);
       this.st.done(2);
-      this.ui.note(`Fair CO₂ comparison at ${trial.d} cm and ${trial.T} °C: ${CO2[lo.C]} CO₂ → ${lo.n}, ${CO2[hi.C]} CO₂ → ${hi.n} bubbles/min.${trial.limit === 'light intensity' ? ' Light was the limiting factor here, so extra CO₂ made little difference.' : ''}`, 'gold');
+      this.ui.note(this.co2Finding(pair, trial), 'gold');
     } else if (!this.st.isDone(2) && this.trials.some((t) => t !== trial && t.C !== trial.C)) {
       this.ui.note('Not a fair CO₂ comparison yet: the lamp distance or temperature changed too. Count again at the **same lamp distance and temperature** as an earlier count, changing only the CO₂.', 'warn');
     }
+  }
+  /**
+   * What a fair CO₂ pair shows, worked out from its two readings, so it reads the same whichever count came first.
+   * The effect of raising the CO₂ comes from the change between the counts; the limiting factor it names is the
+   * one in the higher-CO₂ count. Each count can be out by a bubble or so, so a change of 2 bubbles/min or less
+   * could be counting error alone.
+   */
+  co2Finding(a, b) {
+    const [lo, hi] = [a, b].sort((x, y) => x.C - y.C);
+    const level = (t) => (t.C === 0 ? 'no added CO₂' : `${CO2[t.C]} CO₂`);
+    const rose = hi.n - lo.n >= 3;
+    const effect = rose
+      ? ` Raising the CO₂ **increased** the rate${lo.limit === 'CO₂ concentration' ? `, so CO₂ was the limiting factor with ${level(lo)}` : ''}.`
+      : ' Raising the CO₂ made **little difference**: another factor was limiting the rate.';
+    const atHigh = hi.limit === 'CO₂ concentration'
+      ? ` In the count with ${level(hi)}, CO₂ was still the limiting factor.`
+      : ` In the count with ${level(hi)}, the limiting factor was ${hi.limit}${hi.limit === 'light intensity' ? ': moving the lamp closer would raise the rate further' : ''}.`;
+    return `Fair CO₂ comparison at ${hi.d} cm and ${hi.T} °C: ${level(lo)} → ${lo.n}, ${level(hi)} → ${hi.n} bubbles/min.${effect}${atHigh}`;
   }
   runIndicator() {
     const target = { light: '#7e22ce', dark: '#facc15', control: '#dc2626' };
