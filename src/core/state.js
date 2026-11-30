@@ -27,21 +27,26 @@ export function load() {
   const d = DEFAULT();
   Object.assign(state, d, s, { settings: { ...d.settings, ...(s.settings || {}) }, stats: { ...d.stats, ...(s.stats || {}) } });
   if (s.v === 1) migrateV1();
+  // Levels are a cache of what the evidence shows, so they are worked out again on every load. That only changes a
+  // level an earlier build cached under a rule since corrected: for example, Round 1 counted a version 1 answer and
+  // one more answer as two questions and cached Mastered; the evidence shows one question for certain: Practised.
+  else for (const id in state.evidence) state.mastery[id] = levelOf(state.evidence[id]);
   return true;
 }
 /**
  * Version 1 saves kept only a level per objective. A 3 could come from one correct answer, and
  * opening a lab or finishing a quest credited every objective of a sub-topic, Supplement ones included,
  * whatever the tier. Rebuild the evidence conservatively: 1 → seen, 2 → practised, 3 → one correct
- * answer (shown as practised until more evidence arrives). On the Core tier, Supplement entries came
- * from that sub-topic crediting, so they are dropped. Quests, XP, links, achievements and flags are kept.
+ * answer to an unknown question (V1_ANSWER, practised until more evidence arrives). On the Core tier,
+ * Supplement entries came from that sub-topic crediting, so they are dropped. Quests, XP, links,
+ * achievements and flags are kept.
  */
 function migrateV1() {
   const evidence = {};
   for (const [id, lvl] of Object.entries(state.mastery || {})) {
     if (!OBJ[id] || !lvl) continue;
     if (state.settings.tier !== 'extended' && OBJ[id].tier === 'S') continue;
-    evidence[id] = lvl >= 3 ? { v: 1, c: ['v1-answer'] } : lvl >= 2 ? { v: 1, p: 1 } : { v: 1 };
+    evidence[id] = lvl >= 3 ? { v: 1, c: [V1_ANSWER] } : lvl >= 2 ? { v: 1, p: 1 } : { v: 1 };
   }
   state.evidence = evidence;
   state.mastery = {};
@@ -84,18 +89,23 @@ export const requiredFor = (ids) => state.settings.tier === 'extended' || !isSup
 
 const OLD_GEN = /^gen-([A-Z]\d+(?:\.\d+)*)-/; // Round 1: 'gen-P1.4-0.31…', a random number
 const NEW_GEN = /^gen:([A-Z]\d+(?:\.\d+)*):/; // since Round 1.1: 'gen:P1.4:icxzmv', from the wording
+const V1_ANSWER = 'v1-answer'; // a right answer carried over from a version 1 save, which never said which question
 /**
  * How many different questions a list of right-first-time answer keys proves. A key names its question, so
- * different keys are different questions, with one exception: Round 1 saved a generated question under a random
- * key, which cannot say which question it was. An old key and a new key from the same sub-topic may be the same
- * question, so together they prove only as many questions as the larger group of the two. Old keys still count
- * among themselves as Round 1 counted them, so a returning learner keeps the levels they had. A question-bank or
- * lab key is never a generated question, so it always counts.
+ * different keys are different questions, with two exceptions.
+ * - A version 1 answer (V1_ANSWER) may have been any question, generated or from the bank, so it proves a question
+ *   only when no other answer does: on its own it keeps the Practised level it was given, and with one more answer
+ *   it still proves one question.
+ * - Round 1 saved a generated question under a random key, which cannot say which question it was. An old key and
+ *   a new key from the same sub-topic may be the same question, so together they prove only as many questions as
+ *   the larger group of the two. Old keys still count among themselves as Round 1 counted them, and a
+ *   question-bank or lab key is never a generated question, so it always counts.
  */
 export function provenQuestions(keys = []) {
-  let n = 0;
+  let n = 0, carried = false;
   const generated = new Map(); // sub-topic -> [old keys, new keys]
   for (const k of new Set(keys)) {
+    if (k === V1_ANSWER) { carried = true; continue; }
     const old = OLD_GEN.exec(k), now = !old && NEW_GEN.exec(k);
     if (!old && !now) { n++; continue; }
     const sub = (old || now)[1];
@@ -104,7 +114,7 @@ export function provenQuestions(keys = []) {
     generated.set(sub, g);
   }
   for (const [olds, news] of generated.values()) n += Math.max(olds, news);
-  return n;
+  return carried ? Math.max(1, n) : n;
 }
 
 /** Mastery level from evidence: one correct answer or practical work is "practised"; mastery needs more. */

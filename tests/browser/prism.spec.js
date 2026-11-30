@@ -53,4 +53,21 @@ test('Prism: the colour choice and the answers give no practical evidence, compa
   expect(s.evidence['P3.2.4.2'].p).toBeUndefined();
   expect(s.mastery['P3.2.4.2']).toBe(2); // answers only: practised
   expect(s.mastery['P3.2.4.1']).toBe(3); // the comparison and an answer
+
+  // the same after a reload: Continue, then the levels the Codex shows and the evidence the game saved
+  await page.reload();
+  await page.waitForFunction(() => window.CATALYST?.mode === 'title', null, { timeout: 60_000 });
+  await page.getByRole('button', { name: /Continue/ }).first().click();
+  await expect.poll(() => mode(page), { timeout: 30_000 }).toBe('world');
+  await page.keyboard.press('KeyC');
+  await page.getByPlaceholder(/Search topics/).fill('P3.2.4');
+  await page.locator('.cx-sub', { hasText: 'P3.2.4' }).first().click();
+  const shown = () => page.evaluate(() => ['P3.2.4.1', 'P3.2.4.2'].map((id) => {
+    const row = [...document.querySelectorAll('.obj')].find((r) => r.querySelector('.oid')?.textContent === id);
+    return row ? row.querySelectorAll('.mdots i[class^="on"]').length : null;
+  }));
+  expect(await shown()).toEqual([3, 2]);
+  const reloaded = await save(page);
+  expect(reloaded.evidence['P3.2.4.1'].p).toBe(1);
+  expect(reloaded.evidence['P3.2.4.2'].p).toBeUndefined();
 });

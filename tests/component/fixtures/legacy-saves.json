@@ -1,0 +1,721 @@
+{
+  "_about": "Saves written by older builds while a learner played them in Chrome (tools/capture-legacy-saves.spec.js), for the save-upgrade regressions. Stone question: \"A stone has a mass of 24 g and displaces 10 cm³ of water. Calculate its density.\", answered 2.4.",
+  "preRound1": {
+    "origin": "732a4e4 (pre-Round 1, save format 1). Fresh Extended profile: accepted First Day at the Lumen Lab and scanned the Old Fig Tree, then in P1.4 Density practice answered the stone question right. Format 1 keeps only a level per objective: no record of which question.",
+    "save": {
+      "v": 1,
+      "name": "Sam",
+      "created": 1796036778998,
+      "playTime": 11.833099999999982,
+      "xp": 85,
+      "level": 1,
+      "mastery": {
+        "B1.1.1": 1,
+        "B2.1.1": 1,
+        "B2.1.2": 1,
+        "B2.1.3": 1,
+        "B2.1.4": 1,
+        "B2.1.5": 1,
+        "B2.1.6": 1,
+        "B2.1.7": 1,
+        "B2.2.1": 1,
+        "B2.2.2": 1,
+        "B2.2.3": 1,
+        "C12.1.1": 1,
+        "C12.1.2": 1,
+        "B6.1.1": 1,
+        "B6.1.2": 1,
+        "B6.1.3": 1,
+        "B6.1.4": 1,
+        "B6.1.5": 1,
+        "B6.1.6": 1,
+        "B6.1.7": 1,
+        "B6.1.8": 1,
+        "B6.1.9": 1,
+        "B6.1.10": 1,
+        "B8.1.1": 1,
+        "B8.1.2": 1,
+        "P1.4.1": 3,
+        "P1.4.2": 3
+      },
+      "quests": {
+        "q_first_day": {
+          "status": "active",
+          "step": 1,
+          "started": 1796036781127
+        }
+      },
+      "tracked": "q_first_day",
+      "scanned": {
+        "lab_fig": true
+      },
+      "exps": {
+        "microscope": {
+          "unlocked": true
+        }
+      },
+      "holos": {},
+      "links": {},
+      "visited": {
+        "lab": true
+      },
+      "flags": {},
+      "achievements": {
+        "first_scan": 1796036788104
+      },
+      "stats": {
+        "answered": 1,
+        "correct": 1,
+        "streak": 1,
+        "best": 1,
+        "experiments": 0,
+        "scans": 1,
+        "chains": 0
+      },
+      "pos": [
+        -12.891469202426114,
+        2.364365874945438,
+        5.04947079825665
+      ],
+      "time": 0.3481740476190502,
+      "settings": {
+        "tier": "extended",
+        "quality": "high",
+        "music": 0.45,
+        "sfx": 0.7,
+        "teacher": false,
+        "cycle": true,
+        "textScale": 1,
+        "hints": true
+      }
+    }
+  },
+  "preRound1Bank": {
+    "origin": "732a4e4 (pre-Round 1, save format 1). Fresh Extended profile: accepted First Day at the Lumen Lab and scanned the Old Fig Tree, then in P1.4 Density practice answered the question-bank question \"Which method finds the volume of an irregular stone?\" right (Displacement of water in a measuring cylinder).",
+    "save": {
+      "v": 1,
+      "name": "Sam",
+      "created": 1796037065646,
+      "playTime": 11.466300000000025,
+      "xp": 85,
+      "level": 1,
+      "mastery": {
+        "B1.1.1": 1,
+        "B2.1.1": 1,
+        "B2.1.2": 1,
+        "B2.1.3": 1,
+        "B2.1.4": 1,
+        "B2.1.5": 1,
+        "B2.1.6": 1,
+        "B2.1.7": 1,
+        "B2.2.1": 1,
+        "B2.2.2": 1,
+        "B2.2.3": 1,
+        "C12.1.1": 1,
+        "C12.1.2": 1,
+        "B6.1.1": 1,
+        "B6.1.2": 1,
+        "B6.1.3": 1,
+        "B6.1.4": 1,
+        "B6.1.5": 1,
+        "B6.1.6": 1,
+        "B6.1.7": 1,
+        "B6.1.8": 1,
+        "B6.1.9": 1,
+        "B6.1.10": 1,
+        "B8.1.1": 1,
+        "B8.1.2": 1,
+        "P1.4.2": 3
+      },
+      "quests": {
+        "q_first_day": {
+          "status": "active",
+          "step": 1,
+          "started": 1796037067794
+        }
+      },
+      "tracked": "q_first_day",
+      "scanned": {
+        "lab_fig": true
+      },
+      "exps": {
+        "microscope": {
+          "unlocked": true
+        }
+      },
+      "holos": {},
+      "links": {},
+      "visited": {
+        "lab": true
+      },
+      "flags": {},
+      "achievements": {
+        "first_scan": 1796037074714
+      },
+      "stats": {
+        "answered": 1,
+        "correct": 1,
+        "streak": 1,
+        "best": 1,
+        "experiments": 0,
+        "scans": 1,
+        "chains": 0
+      },
+      "pos": [
+        -12.971888881029866,
+        2.3637675666608904,
+        5.034428490207902
+      ],
+      "time": 0.34654642857143103,
+      "settings": {
+        "tier": "extended",
+        "quality": "high",
+        "music": 0.45,
+        "sfx": 0.7,
+        "teacher": false,
+        "cycle": true,
+        "textScale": 1,
+        "hints": true
+      }
+    }
+  },
+  "preRound1SavedByRound1": {
+    "origin": "The preRound1 save opened with Continue in 097449e (Round 1) and written again by its autosave: format 2, with the answer carried over as v1-answer.",
+    "save": {
+      "v": 2,
+      "name": "Sam",
+      "created": 1796036778998,
+      "playTime": 29.91569999999985,
+      "xp": 85,
+      "level": 1,
+      "mastery": {
+        "B1.1.1": 1,
+        "B2.1.1": 1,
+        "B2.1.2": 1,
+        "B2.1.3": 1,
+        "B2.1.4": 1,
+        "B2.1.5": 1,
+        "B2.1.6": 1,
+        "B2.1.7": 1,
+        "B2.2.1": 1,
+        "B2.2.2": 1,
+        "B2.2.3": 1,
+        "C12.1.1": 1,
+        "C12.1.2": 1,
+        "B6.1.1": 1,
+        "B6.1.2": 1,
+        "B6.1.3": 1,
+        "B6.1.4": 1,
+        "B6.1.5": 1,
+        "B6.1.6": 1,
+        "B6.1.7": 1,
+        "B6.1.8": 1,
+        "B6.1.9": 1,
+        "B6.1.10": 1,
+        "B8.1.1": 1,
+        "B8.1.2": 1,
+        "P1.4.1": 2,
+        "P1.4.2": 2
+      },
+      "evidence": {
+        "B1.1.1": {
+          "v": 1
+        },
+        "B2.1.1": {
+          "v": 1
+        },
+        "B2.1.2": {
+          "v": 1
+        },
+        "B2.1.3": {
+          "v": 1
+        },
+        "B2.1.4": {
+          "v": 1
+        },
+        "B2.1.5": {
+          "v": 1
+        },
+        "B2.1.6": {
+          "v": 1
+        },
+        "B2.1.7": {
+          "v": 1
+        },
+        "B2.2.1": {
+          "v": 1
+        },
+        "B2.2.2": {
+          "v": 1
+        },
+        "B2.2.3": {
+          "v": 1
+        },
+        "C12.1.1": {
+          "v": 1
+        },
+        "C12.1.2": {
+          "v": 1
+        },
+        "B6.1.1": {
+          "v": 1
+        },
+        "B6.1.2": {
+          "v": 1
+        },
+        "B6.1.3": {
+          "v": 1
+        },
+        "B6.1.4": {
+          "v": 1
+        },
+        "B6.1.5": {
+          "v": 1
+        },
+        "B6.1.6": {
+          "v": 1
+        },
+        "B6.1.7": {
+          "v": 1
+        },
+        "B6.1.8": {
+          "v": 1
+        },
+        "B6.1.9": {
+          "v": 1
+        },
+        "B6.1.10": {
+          "v": 1
+        },
+        "B8.1.1": {
+          "v": 1
+        },
+        "B8.1.2": {
+          "v": 1
+        },
+        "P1.4.1": {
+          "v": 1,
+          "c": [
+            "v1-answer"
+          ]
+        },
+        "P1.4.2": {
+          "v": 1,
+          "c": [
+            "v1-answer"
+          ]
+        }
+      },
+      "quests": {
+        "q_first_day": {
+          "status": "active",
+          "step": 1,
+          "started": 1796036781127
+        }
+      },
+      "tracked": "q_first_day",
+      "scanned": {
+        "lab_fig": true
+      },
+      "exps": {
+        "microscope": {
+          "unlocked": true
+        }
+      },
+      "holos": {},
+      "links": {},
+      "visited": {
+        "lab": true
+      },
+      "flags": {},
+      "achievements": {
+        "first_scan": 1796036788104
+      },
+      "stats": {
+        "answered": 1,
+        "correct": 1,
+        "streak": 1,
+        "best": 1,
+        "experiments": 0,
+        "scans": 1,
+        "chains": 0
+      },
+      "pos": [
+        -12.891469202426114,
+        2.3643658746784406,
+        5.04947079825665
+      ],
+      "time": 0.3909104761904827,
+      "settings": {
+        "tier": "extended",
+        "quality": "high",
+        "music": 0.45,
+        "sfx": 0.7,
+        "teacher": false,
+        "cycle": true,
+        "textScale": 1,
+        "hints": true
+      }
+    }
+  },
+  "preRound1RepeatedInRound1": {
+    "origin": "The preRound1 save opened with Continue in 097449e (Round 1), where the stone question was answered again: Round 1 counted v1-answer and its random key as two questions and cached Mastered.",
+    "save": {
+      "v": 2,
+      "name": "Sam",
+      "created": 1796036778998,
+      "playTime": 20.149399999999993,
+      "xp": 95,
+      "level": 1,
+      "mastery": {
+        "B1.1.1": 1,
+        "B2.1.1": 1,
+        "B2.1.2": 1,
+        "B2.1.3": 1,
+        "B2.1.4": 1,
+        "B2.1.5": 1,
+        "B2.1.6": 1,
+        "B2.1.7": 1,
+        "B2.2.1": 1,
+        "B2.2.2": 1,
+        "B2.2.3": 1,
+        "C12.1.1": 1,
+        "C12.1.2": 1,
+        "B6.1.1": 1,
+        "B6.1.2": 1,
+        "B6.1.3": 1,
+        "B6.1.4": 1,
+        "B6.1.5": 1,
+        "B6.1.6": 1,
+        "B6.1.7": 1,
+        "B6.1.8": 1,
+        "B6.1.9": 1,
+        "B6.1.10": 1,
+        "B8.1.1": 1,
+        "B8.1.2": 1,
+        "P1.4.1": 3,
+        "P1.4.2": 3
+      },
+      "evidence": {
+        "B1.1.1": {
+          "v": 1
+        },
+        "B2.1.1": {
+          "v": 1
+        },
+        "B2.1.2": {
+          "v": 1
+        },
+        "B2.1.3": {
+          "v": 1
+        },
+        "B2.1.4": {
+          "v": 1
+        },
+        "B2.1.5": {
+          "v": 1
+        },
+        "B2.1.6": {
+          "v": 1
+        },
+        "B2.1.7": {
+          "v": 1
+        },
+        "B2.2.1": {
+          "v": 1
+        },
+        "B2.2.2": {
+          "v": 1
+        },
+        "B2.2.3": {
+          "v": 1
+        },
+        "C12.1.1": {
+          "v": 1
+        },
+        "C12.1.2": {
+          "v": 1
+        },
+        "B6.1.1": {
+          "v": 1
+        },
+        "B6.1.2": {
+          "v": 1
+        },
+        "B6.1.3": {
+          "v": 1
+        },
+        "B6.1.4": {
+          "v": 1
+        },
+        "B6.1.5": {
+          "v": 1
+        },
+        "B6.1.6": {
+          "v": 1
+        },
+        "B6.1.7": {
+          "v": 1
+        },
+        "B6.1.8": {
+          "v": 1
+        },
+        "B6.1.9": {
+          "v": 1
+        },
+        "B6.1.10": {
+          "v": 1
+        },
+        "B8.1.1": {
+          "v": 1
+        },
+        "B8.1.2": {
+          "v": 1
+        },
+        "P1.4.1": {
+          "v": 1,
+          "c": [
+            "v1-answer",
+            "gen-P1.4-0.6601814325058875"
+          ]
+        },
+        "P1.4.2": {
+          "v": 1,
+          "c": [
+            "v1-answer",
+            "gen-P1.4-0.6601814325058875"
+          ]
+        }
+      },
+      "quests": {
+        "q_first_day": {
+          "status": "active",
+          "step": 1,
+          "started": 1796036781127
+        }
+      },
+      "tracked": "q_first_day",
+      "scanned": {
+        "lab_fig": true
+      },
+      "exps": {
+        "microscope": {
+          "unlocked": true
+        }
+      },
+      "holos": {},
+      "links": {},
+      "visited": {
+        "lab": true
+      },
+      "flags": {},
+      "achievements": {
+        "first_scan": 1796036788104
+      },
+      "stats": {
+        "answered": 2,
+        "correct": 2,
+        "streak": 2,
+        "best": 2,
+        "experiments": 0,
+        "scans": 1,
+        "chains": 0
+      },
+      "pos": [
+        -12.891469202426114,
+        2.3643658746784406,
+        5.04947079825665
+      ],
+      "time": 0.3676176190476234,
+      "settings": {
+        "tier": "extended",
+        "quality": "high",
+        "music": 0.45,
+        "sfx": 0.7,
+        "teacher": false,
+        "cycle": true,
+        "textScale": 1,
+        "hints": true
+      }
+    }
+  },
+  "round1": {
+    "origin": "097449e (Round 1, save format 2). Fresh Extended profile: accepted First Day at the Lumen Lab and scanned the Old Fig Tree, then in P1.4 Density practice answered the stone question right: saved under a random key.",
+    "save": {
+      "v": 2,
+      "name": "Sam",
+      "created": 1796037098399,
+      "playTime": 10.449800000000002,
+      "xp": 85,
+      "level": 1,
+      "mastery": {
+        "B1.1.1": 1,
+        "B2.1.1": 1,
+        "B2.1.2": 1,
+        "B2.1.3": 1,
+        "B2.1.4": 1,
+        "B2.1.5": 1,
+        "B2.1.6": 1,
+        "B2.1.7": 1,
+        "B2.2.1": 1,
+        "B2.2.2": 1,
+        "B2.2.3": 1,
+        "C12.1.1": 1,
+        "C12.1.2": 1,
+        "B6.1.1": 1,
+        "B6.1.2": 1,
+        "B6.1.3": 1,
+        "B6.1.4": 1,
+        "B6.1.5": 1,
+        "B6.1.6": 1,
+        "B6.1.7": 1,
+        "B6.1.8": 1,
+        "B6.1.9": 1,
+        "B6.1.10": 1,
+        "B8.1.1": 1,
+        "B8.1.2": 1,
+        "P1.4.1": 2,
+        "P1.4.2": 2
+      },
+      "evidence": {
+        "B1.1.1": {
+          "v": 1
+        },
+        "B2.1.1": {
+          "v": 1
+        },
+        "B2.1.2": {
+          "v": 1
+        },
+        "B2.1.3": {
+          "v": 1
+        },
+        "B2.1.4": {
+          "v": 1
+        },
+        "B2.1.5": {
+          "v": 1
+        },
+        "B2.1.6": {
+          "v": 1
+        },
+        "B2.1.7": {
+          "v": 1
+        },
+        "B2.2.1": {
+          "v": 1
+        },
+        "B2.2.2": {
+          "v": 1
+        },
+        "B2.2.3": {
+          "v": 1
+        },
+        "C12.1.1": {
+          "v": 1
+        },
+        "C12.1.2": {
+          "v": 1
+        },
+        "B6.1.1": {
+          "v": 1
+        },
+        "B6.1.2": {
+          "v": 1
+        },
+        "B6.1.3": {
+          "v": 1
+        },
+        "B6.1.4": {
+          "v": 1
+        },
+        "B6.1.5": {
+          "v": 1
+        },
+        "B6.1.6": {
+          "v": 1
+        },
+        "B6.1.7": {
+          "v": 1
+        },
+        "B6.1.8": {
+          "v": 1
+        },
+        "B6.1.9": {
+          "v": 1
+        },
+        "B6.1.10": {
+          "v": 1
+        },
+        "B8.1.1": {
+          "v": 1
+        },
+        "B8.1.2": {
+          "v": 1
+        },
+        "P1.4.1": {
+          "v": 1,
+          "c": [
+            "gen-P1.4-0.22475673072023783"
+          ]
+        },
+        "P1.4.2": {
+          "v": 1,
+          "c": [
+            "gen-P1.4-0.22475673072023783"
+          ]
+        }
+      },
+      "quests": {
+        "q_first_day": {
+          "status": "active",
+          "step": 1,
+          "started": 1796037100500
+        }
+      },
+      "tracked": "q_first_day",
+      "scanned": {
+        "lab_fig": true
+      },
+      "exps": {
+        "microscope": {
+          "unlocked": true
+        }
+      },
+      "holos": {},
+      "links": {},
+      "visited": {
+        "lab": true
+      },
+      "flags": {},
+      "achievements": {
+        "first_scan": 1796037107384
+      },
+      "stats": {
+        "answered": 1,
+        "correct": 1,
+        "streak": 1,
+        "best": 1,
+        "experiments": 0,
+        "scans": 1,
+        "chains": 0
+      },
+      "pos": [
+        -12.778340727637291,
+        2.3652129641718465,
+        5.070901623867619
+      ],
+      "time": 0.34488047619047846,
+      "settings": {
+        "tier": "extended",
+        "quality": "high",
+        "music": 0.45,
+        "sfx": 0.7,
+        "teacher": false,
+        "cycle": true,
+        "textScale": 1,
+        "hints": true
+      }
+    }
+  }
+}

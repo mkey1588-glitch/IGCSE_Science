@@ -1,7 +1,9 @@
 import { describe, it, expect } from 'vitest';
-import { freshGame, seedRandom } from './helpers/harness.js';
+import { freshGame, seedRandom, setSelect, clickButton } from './helpers/harness.js';
 // Saves written by the Round 1 modules themselves (097449e): see tools/capture-round1-saves.js
 import ROUND1 from './fixtures/round1-saves.json';
+// Saves written by 732a4e4 (pre-Round 1) and 097449e (Round 1) while played in Chrome: see tools/capture-legacy-saves.spec.js
+import LEGACY from './fixtures/legacy-saves.json';
 
 const KEY = 'catalyst.save.v1';
 const stone = (m, V) => `A stone has a mass of ${m} g and displaces ${V} cm³ of water. Calculate its density.`;
@@ -131,6 +133,116 @@ describe('a returning learner with a save from the Round 1 build', () => {
   });
 });
 
+const BANK = ['Which method finds the volume of an irregular stone?', 'Displacement of water in a measuring cylinder'];
+
+describe('saves from before Round 1 (format 1) and Round 1 copies of them, captured by playing 732a4e4 and 097449e', () => {
+  it('the captured saves are what those builds write', () => {
+    const { preRound1, preRound1Bank, preRound1SavedByRound1, preRound1RepeatedInRound1, round1 } = LEGACY;
+    expect(preRound1.save.v).toBe(1);
+    expect(preRound1.save.evidence).toBeUndefined(); // format 1 kept only a level per objective, not which question
+    expect([preRound1.save.mastery['P1.4.1'], preRound1.save.mastery['P1.4.2']]).toEqual([3, 3]);
+    expect(preRound1Bank.save.v).toBe(1);
+    expect(preRound1Bank.save.mastery['P1.4.2']).toBe(3);
+    expect(preRound1SavedByRound1.save.v).toBe(2);
+    expect(preRound1SavedByRound1.save.evidence['P1.4.1']).toEqual({ v: 1, c: ['v1-answer'] });
+    expect(preRound1RepeatedInRound1.save.evidence['P1.4.1'].c).toEqual(['v1-answer', expect.stringMatching(/^gen-P1\.4-0\./)]);
+    expect(preRound1RepeatedInRound1.save.mastery['P1.4.1']).toBe(3); // Round 1 counted these as two questions
+    expect(round1.save.evidence['P1.4.1'].c).toEqual([expect.stringMatching(/^gen-P1\.4-0\./)]);
+  });
+
+  describe.each([
+    ['preRound1', 'the pre-Round 1 save (format 1)'],
+    ['preRound1SavedByRound1', 'the same save written again by Round 1 (format 2, v1-answer)'],
+    ['round1', 'an ordinary Round 1 save (format 2, random key)'],
+  ])('%s, %s', (name) => {
+    it('repeating the identical stone question leaves both objectives practised, before and after a reload; the quest is kept and the answer earns its XP', async () => {
+      const { save } = LEGACY[name];
+      const { ctx, ui } = await boot(save);
+      expect(levels(ctx)).toEqual([2, 2]);
+      seedRandom(31);
+      await answerStones(ui, [[24, 10]]);
+      expect(levels(ctx)).toEqual([2, 2]);
+      expect(derived(ctx)).toEqual([2, 2]);
+      expect(ctx.state.xp).toBe(save.xp + 10); // a right answer still earns its 10 XP
+      expect(ctx.state.quests).toEqual(save.quests);
+      const again = await boot();
+      expect(levels(again.ctx)).toEqual([2, 2]);
+      expect(derived(again.ctx)).toEqual([2, 2]);
+      expect(again.ctx.state.quests.q_first_day).toMatchObject({ status: 'active', step: 1 });
+      expect(again.ctx.game.quests.status('q_first_day')).toBe('active');
+      expect(again.ctx.state.xp).toBe(save.xp + 10);
+    });
+  });
+
+  it('a pre-Round 1 question-bank answer: replaying the same fixed question keeps P1.4.2 practised, before and after a reload', async () => {
+    const { save } = LEGACY.preRound1Bank;
+    const { ctx, ui } = await boot(save);
+    expect(ctx.state.mastery['P1.4.2']).toBe(2);
+    seedRandom(32);
+    await answerBank(ui, ...BANK);
+    expect(ctx.state.mastery['P1.4.2']).toBe(2);
+    expect(ctx.state.xp).toBe(save.xp + 10);
+    const again = await boot();
+    expect(again.ctx.state.mastery['P1.4.2']).toBe(2);
+    expect(again.ctx.state.quests).toEqual(save.quests);
+  });
+
+  it('after a pre-Round 1 answer, two different identifiable questions give Mastered', async () => {
+    const { ctx, ui } = await boot(LEGACY.preRound1.save);
+    seedRandom(33);
+    // (a drawn bank question sits out the next few draws, so it goes first)
+    await answerBank(ui, ...BANK); // tests P1.4.2 only
+    expect(levels(ctx)).toEqual([2, 2]); // it may be the question answered before the upgrade
+    await answerStones(ui, [[54, 20]]);
+    expect(levels(ctx)).toEqual([2, 3]); // P1.4.2 now has two different identifiable questions
+    await answerStones(ui, [[81, 30]]);
+    expect(levels(ctx)).toEqual([3, 3]);
+    const again = await boot();
+    expect(levels(again.ctx)).toEqual([3, 3]);
+  });
+
+  it('genuine practical work backs a pre-Round 1 answer: Mastered', async () => {
+    const { ctx } = await boot(LEGACY.preRound1.save);
+    await ctx.game.lab.open('density');
+    const el = ctx.game.lab.ui.el;
+    const measure = async (object, how, density) => {
+      setSelect(el, 'Choose an object', object);
+      clickButton(el, 'Weigh'); clickButton(el, how);
+      await ctx.advance(2);
+      const inp = el.querySelector('input[placeholder="density = m ÷ V"]');
+      inp.value = String(density);
+      [...inp.parentElement.querySelectorAll('button')].find((b) => b.textContent === 'Check').click();
+    };
+    await measure('wood', 'Measure sides', 0.6);
+    await measure('stone', 'Displacement', 2.6);
+    setSelect(el, 'Liquid', 'oil');
+    for (const [name, outcome] of [['Wooden block', 'float'], ['Aluminium block', 'sink'], ['Beach stone', 'sink'], ['Cork', 'float']]) {
+      const row = () => [...el.querySelectorAll('.row')].find((r) => r.firstChild?.textContent?.endsWith(name));
+      [...row().querySelectorAll('button')].find((b) => b.textContent === outcome).click(); // predict
+      [...row().querySelectorAll('button')].find((b) => b.textContent.includes('test')).click(); // then test it
+      await ctx.advance(2.5);
+    }
+    expect(ctx.state.evidence['P1.4.2']).toMatchObject({ p: 1, c: ['v1-answer'] });
+    expect(ctx.state.mastery['P1.4.2']).toBe(3); // an answer backed by practical work
+    expect(ctx.state.mastery['P1.4.1']).toBe(2); // not part of this practical
+  });
+
+  it('a Round 1 save where Round 1 counted the carried-over answer and one repeat as two questions loads as Practised, with quests, XP, links and achievements as saved', async () => {
+    const { save } = LEGACY.preRound1RepeatedInRound1;
+    const { ctx } = await boot(save);
+    expect(levels(ctx)).toEqual([2, 2]); // cached Mastered, but the evidence shows only one question for certain
+    expect(ctx.state.evidence).toEqual(save.evidence); // the evidence itself is kept
+    expect(ctx.state.xp).toBe(save.xp);
+    expect(ctx.state.quests).toEqual(save.quests);
+    expect(ctx.state.links).toEqual(save.links);
+    expect(ctx.state.achievements).toEqual(save.achievements);
+    expect(ctx.state.settings).toEqual(save.settings);
+    for (const [id, level] of Object.entries(save.mastery)) if (!['P1.4.1', 'P1.4.2'].includes(id)) expect(ctx.state.mastery[id], id).toBe(level);
+    const again = await boot();
+    expect(levels(again.ctx)).toEqual([2, 2]);
+  });
+});
+
 describe('a new profile: a stable generated question is one item, across reloads', () => {
   it('the same question answered before and after a reload stays practised; a different one then gives mastery', async () => {
     const first = await newPlayer();
@@ -158,8 +270,22 @@ describe('how many different questions a set of answers proves', () => {
     [['gen-P1.4-0.31', 'gen:P1.4:a', 'gen:P1.4:b'], 3],
     [['gen-P1.4-0.31', 'q12'], 3], // a bank question is never a generated one
     [['gen-P1.4-0.31', 'lab:density:Calculate the density.'], 3],
+    // a right answer carried over from a format 1 save may have been any question
+    [['v1-answer'], 2],
+    [['v1-answer', 'gen:P1.4:a'], 2],
+    [['v1-answer', 'q12'], 2],
+    [['v1-answer', 'lab:density:Calculate the density.'], 2],
+    [['v1-answer', 'gen-P1.4-0.31'], 2],
+    [['v1-answer', 'gen-P1.4-0.31', 'gen:P1.4:a'], 2],
+    [['v1-answer', 'q12', 'q40'], 3],
+    [['v1-answer', 'gen:P1.4:a', 'gen:P1.4:b'], 3],
   ])('%j → level %i', async (c, level) => {
     const ctx = await freshGame();
     expect(ctx.levelOf({ v: 1, c })).toBe(level);
+  });
+
+  it('a carried-over answer backed by practical work is Mastered', async () => {
+    const ctx = await freshGame();
+    expect(ctx.levelOf({ v: 1, p: 1, c: ['v1-answer'] })).toBe(3);
   });
 });

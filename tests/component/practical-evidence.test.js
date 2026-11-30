@@ -154,6 +154,9 @@ describe('Light Bench → Prism: practical evidence needs the apparatus, not the
     expect(stepStates(el)[0]).toBe(true);
     expect(practicalIds(ctx)).toEqual(['P3.2.4.1']);
     expect([...el.querySelectorAll('.note')].map((n) => n.textContent).join('\n')).toMatch(/Red light alone is refracted but not split/);
+    const again = await freshGame({ keepSave: true }); // reload
+    expect(practicalIds(again)).toEqual(['P3.2.4.1']);
+    expect(again.state.mastery['P3.2.4.1']).toBe(2);
   });
 
   it('a learner can still complete the Prism tab with its controls', async () => {
@@ -169,5 +172,9 @@ describe('Light Bench → Prism: practical evidence needs the apparatus, not the
     expect(practicalIds(ctx)).toEqual(['P3.2.4.1']);
     expect(ctx.state.mastery['P3.2.4.1']).toBe(3); // practical work and an answer
     expect(ctx.state.mastery['P3.2.4.2']).toBe(2); // answers only
+    const again = await freshGame({ keepSave: true }); // reload
+    expect(practicalIds(again)).toEqual(['P3.2.4.1']);
+    expect([again.state.mastery['P3.2.4.1'], again.state.mastery['P3.2.4.2']]).toEqual([3, 2]);
+    expect(again.state.exps.optics.goals.prism).toBe(true);
   });
 });
