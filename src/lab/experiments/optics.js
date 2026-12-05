@@ -142,7 +142,7 @@ export default class Optics extends Experiment {
     semi.push(v2(-0.1, 0)); this.semiPoly = semi;
     this.glass = null;
     const ui = this.ui;
-    this.stR = ui.steps(['Measure **angles of incidence and refraction** for a glass block (three angles)', { t: '(S) Calculate the **refractive index** n = sin i ÷ sin r', o: ['P3.2.2.5'] }, { t: '(S) Use the semicircular block to find the **critical angle** and see **total internal reflection**', o: ['P3.2.2.6', 'P3.2.2.7'] }, 'Answer the analysis questions']);
+    this.stR = ui.steps(['Measure **angles of incidence and refraction** for a glass block (three angles)', { t: '(S) Calculate the **refractive index** n = sin i ÷ sin r', o: ['P3.2.2.5'], q: true }, { t: '(S) Use the semicircular block to find the **critical angle** and see **total internal reflection**', o: ['P3.2.2.6', 'P3.2.2.7'] }, 'Answer the analysis questions']);
     const sec = ui.section('Set-up');
     ui.seg({ label: 'Glass block', options: [['rect', 'Rectangular'], ['semi', 'Semicircular (S)']], value: 'rect', parent: sec, onChange: (v) => { this.rr.shape = v; this.drawRefract(); } });
     ui.slider({ label: 'Angle of incidence', min: 0, max: 80, step: 1, value: this.rr.i, unit: '°', parent: sec, onInput: (v) => { this.rr.i = v; this.drawRefract(); } });
@@ -259,10 +259,15 @@ export default class Optics extends Experiment {
     this.screen = mesh(new THREE.BoxGeometry(0.004, 0.06, 0.24), mat('#f8fafc', 0, 0.9)); this.lab.add(this.screen, 0.3, this.Y + 0.03, 0.02);
     this.lab.label(this.screen, 'Screen', { y: 0.05, cls: 'dimlab' });
     const ui = this.ui;
-    this.stP = ui.steps(['Shine **white light** through the prism', 'Put the colours in order — which is refracted **most**?', 'Answer the analysis questions']);
+    // the white light is on when the tab opens: the hands-on step is the learner's own comparison with one colour.
+    // Choosing the most refracted colour is an answer (a guided check), so it never counts as practical work.
+    this.stP = ui.steps(['Compare **white light** with **red light only** through the prism', { t: 'Put the colours in order — which is refracted **most**?', q: true }, 'Answer the analysis questions']);
     const sec = ui.section('Prism');
     ui.slider({ label: 'Ray angle', min: 35, max: 65, step: 1, value: this.pz.ang, unit: '°', parent: sec, onInput: (v) => { this.pz.ang = v; this.drawPrism(); } });
-    ui.seg({ label: 'Light', options: [[true, 'White light'], [false, 'Red light only']], value: true, parent: sec, onChange: (v) => { this.pz.white = v === true || v === 'true'; this.drawPrism(); } });
+    ui.seg({ label: 'Light', options: [[true, 'White light'], [false, 'Red light only']], value: true, parent: sec, onChange: (v) => {
+      this.pz.white = v === true || v === 'true'; this.drawPrism();
+      if (!this.pz.white && !this.stP.isDone(0)) { this.stP.done(0); this.ui.note('Red light alone is refracted but not split. White light is **dispersed** into a spectrum: it is a mixture of colours, each refracted by a slightly different amount.', 'gold'); this.checkTab('prism', this.stP, 3); }
+    } });
     const order = ui.section('Order of the spectrum');
     this.ordSel = ui.select({ label: 'Most refracted colour', options: [['', '— choose —'], ...SPECTRUM.map(([n]) => [n, n])], value: '', parent: order, onChange: (v) => { if (v === 'violet') { audio.success(); this.stP.done(1); this.ui.note('**Violet** bends most and **red** least: red, orange, yellow, green, blue, indigo, violet — in order of increasing frequency (decreasing wavelength).', 'gold'); this.checkTab('prism', this.stP, 3); } else { audio.fail(); this.ui.note('Look at which colour is deviated furthest from the original direction.', 'warn'); } } });
     ui.notes();
@@ -285,7 +290,6 @@ export default class Optics extends Experiment {
       if (first) { this.beam([pts[0], pts[1]], '#ffffff', 0.004); first = false; }
       this.beam(pts.slice(1), col, 0.0025, 0.9);
     }
-    if (this.pz.white && !this.stP.isDone(0)) { this.stP.done(0); this.ui.note('White light is **dispersed** into a spectrum: it is a mixture of colours.', 'gold'); this.checkTab('prism', this.stP, 3); }
   }
 
   update(dt, t) {

@@ -226,7 +226,9 @@ describe('existing saves', () => {
     expect(s.mastery['B2.1.1']).toBe(2);
     expect(ctx.game.quests.status('q_measure')).toBe('active');
     ctx.recordAnswer(true, ['B2.2.1'], { key: 'new-q' });
-    expect(s.mastery['B2.2.1']).toBe(3);
+    expect(s.mastery['B2.2.1']).toBe(2); // the carried-over answer may have been this same question
+    ctx.recordAnswer(true, ['B2.2.1'], { key: 'another-q' });
+    expect(s.mastery['B2.2.1']).toBe(3); // two different questions since the upgrade
   });
 
   it('an Extended save keeps its Supplement credit', async () => {

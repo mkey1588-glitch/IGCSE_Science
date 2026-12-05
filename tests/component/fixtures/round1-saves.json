@@ -1,0 +1,315 @@
+{
+  "_about": "Saves written by the Round 1 baseline modules (097449e), captured by playing through the component harness: accept the first quest, scan the Old Fig Tree, then answer generated P1.4 density questions right first time on the real quiz card.",
+  "saves": {
+    "practised": {
+      "v": 2,
+      "name": "Returning Practised",
+      "created": 1795928921838,
+      "playTime": 0,
+      "xp": 30,
+      "level": 1,
+      "mastery": {
+        "B1.1.1": 1,
+        "B2.1.1": 1,
+        "B2.1.2": 1,
+        "B2.1.3": 1,
+        "B2.1.4": 1,
+        "B2.1.5": 1,
+        "B2.1.6": 1,
+        "B2.1.7": 1,
+        "B2.2.1": 1,
+        "B2.2.2": 1,
+        "B2.2.3": 1,
+        "C12.1.1": 1,
+        "C12.1.2": 1,
+        "B6.1.1": 1,
+        "B6.1.2": 1,
+        "B6.1.3": 1,
+        "B6.1.4": 1,
+        "B6.1.5": 1,
+        "B6.1.6": 1,
+        "B6.1.7": 1,
+        "B6.1.8": 1,
+        "B6.1.9": 1,
+        "B6.1.10": 1,
+        "B8.1.1": 1,
+        "B8.1.2": 1,
+        "P1.4.1": 2,
+        "P1.4.2": 2
+      },
+      "evidence": {
+        "B1.1.1": {
+          "v": 1
+        },
+        "B2.1.1": {
+          "v": 1
+        },
+        "B2.1.2": {
+          "v": 1
+        },
+        "B2.1.3": {
+          "v": 1
+        },
+        "B2.1.4": {
+          "v": 1
+        },
+        "B2.1.5": {
+          "v": 1
+        },
+        "B2.1.6": {
+          "v": 1
+        },
+        "B2.1.7": {
+          "v": 1
+        },
+        "B2.2.1": {
+          "v": 1
+        },
+        "B2.2.2": {
+          "v": 1
+        },
+        "B2.2.3": {
+          "v": 1
+        },
+        "C12.1.1": {
+          "v": 1
+        },
+        "C12.1.2": {
+          "v": 1
+        },
+        "B6.1.1": {
+          "v": 1
+        },
+        "B6.1.2": {
+          "v": 1
+        },
+        "B6.1.3": {
+          "v": 1
+        },
+        "B6.1.4": {
+          "v": 1
+        },
+        "B6.1.5": {
+          "v": 1
+        },
+        "B6.1.6": {
+          "v": 1
+        },
+        "B6.1.7": {
+          "v": 1
+        },
+        "B6.1.8": {
+          "v": 1
+        },
+        "B6.1.9": {
+          "v": 1
+        },
+        "B6.1.10": {
+          "v": 1
+        },
+        "B8.1.1": {
+          "v": 1
+        },
+        "B8.1.2": {
+          "v": 1
+        },
+        "P1.4.1": {
+          "v": 1,
+          "c": [
+            "gen-P1.4-0.4550427368376404"
+          ]
+        },
+        "P1.4.2": {
+          "v": 1,
+          "c": [
+            "gen-P1.4-0.4550427368376404"
+          ]
+        }
+      },
+      "quests": {
+        "q_first_day": {
+          "status": "active",
+          "step": 1,
+          "started": 1795928921846
+        }
+      },
+      "tracked": "q_first_day",
+      "scanned": {
+        "lab_fig": true
+      },
+      "exps": {
+        "microscope": {
+          "unlocked": true
+        }
+      },
+      "holos": {},
+      "links": {},
+      "visited": {},
+      "flags": {},
+      "achievements": {},
+      "stats": {
+        "answered": 1,
+        "correct": 1,
+        "streak": 1,
+        "best": 1,
+        "experiments": 0,
+        "scans": 0,
+        "chains": 0
+      },
+      "pos": null,
+      "time": 0.32,
+      "settings": {
+        "tier": "extended",
+        "quality": "high",
+        "music": 0.45,
+        "sfx": 0.7,
+        "teacher": false,
+        "cycle": true,
+        "textScale": 1,
+        "hints": true
+      }
+    },
+    "mastered": {
+      "v": 2,
+      "name": "Returning Mastered",
+      "created": 1795928921894,
+      "playTime": 0,
+      "xp": 40,
+      "level": 1,
+      "mastery": {
+        "B1.1.1": 1,
+        "B2.1.1": 1,
+        "B2.1.2": 1,
+        "B2.1.3": 1,
+        "B2.1.4": 1,
+        "B2.1.5": 1,
+        "B2.1.6": 1,
+        "B2.1.7": 1,
+        "B2.2.1": 1,
+        "B2.2.2": 1,
+        "C12.1.1": 1,
+        "C12.1.2": 1,
+        "B6.1.1": 1,
+        "B6.1.2": 1,
+        "B6.1.3": 1,
+        "B6.1.4": 1,
+        "B8.1.1": 1,
+        "B8.1.2": 1,
+        "P1.4.1": 3,
+        "P1.4.2": 3
+      },
+      "evidence": {
+        "B1.1.1": {
+          "v": 1
+        },
+        "B2.1.1": {
+          "v": 1
+        },
+        "B2.1.2": {
+          "v": 1
+        },
+        "B2.1.3": {
+          "v": 1
+        },
+        "B2.1.4": {
+          "v": 1
+        },
+        "B2.1.5": {
+          "v": 1
+        },
+        "B2.1.6": {
+          "v": 1
+        },
+        "B2.1.7": {
+          "v": 1
+        },
+        "B2.2.1": {
+          "v": 1
+        },
+        "B2.2.2": {
+          "v": 1
+        },
+        "C12.1.1": {
+          "v": 1
+        },
+        "C12.1.2": {
+          "v": 1
+        },
+        "B6.1.1": {
+          "v": 1
+        },
+        "B6.1.2": {
+          "v": 1
+        },
+        "B6.1.3": {
+          "v": 1
+        },
+        "B6.1.4": {
+          "v": 1
+        },
+        "B8.1.1": {
+          "v": 1
+        },
+        "B8.1.2": {
+          "v": 1
+        },
+        "P1.4.1": {
+          "v": 1,
+          "c": [
+            "gen-P1.4-0.4894908571150154",
+            "gen-P1.4-0.7343319519422948"
+          ]
+        },
+        "P1.4.2": {
+          "v": 1,
+          "c": [
+            "gen-P1.4-0.4894908571150154",
+            "gen-P1.4-0.7343319519422948"
+          ]
+        }
+      },
+      "quests": {
+        "q_first_day": {
+          "status": "active",
+          "step": 1,
+          "started": 1795928921897
+        }
+      },
+      "tracked": "q_first_day",
+      "scanned": {
+        "lab_fig": true
+      },
+      "exps": {
+        "microscope": {
+          "unlocked": true
+        }
+      },
+      "holos": {},
+      "links": {},
+      "visited": {},
+      "flags": {},
+      "achievements": {},
+      "stats": {
+        "answered": 2,
+        "correct": 2,
+        "streak": 2,
+        "best": 2,
+        "experiments": 0,
+        "scans": 0,
+        "chains": 0
+      },
+      "pos": null,
+      "time": 0.32,
+      "settings": {
+        "tier": "core",
+        "quality": "high",
+        "music": 0.45,
+        "sfx": 0.7,
+        "teacher": false,
+        "cycle": true,
+        "textScale": 1,
+        "hints": true
+      }
+    }
+  }
+}
