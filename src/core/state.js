@@ -138,6 +138,28 @@ export function creditTargets(ids) {
   return [...out];
 }
 
+const ANSWER_CAP = 3; // right-first-time answer keys kept per objective: enough to show Mastered, and bounded
+/** How sure a kept key is about which question it names: a version 1 answer least, then a Round 1 random key. */
+const vagueness = (k) => (k === V1_ANSWER ? 2 : OLD_GEN.test(k) ? 1 : 0);
+/**
+ * The answer keys to keep once `key`, a question not answered right before, is answered right. Below the cap it is
+ * added. At the cap, an earlier build may have filled the list with keys that cannot say which question they were
+ * (a version 1 answer, Round 1 random keys), so a new identifiable answer must not simply be dropped: one key is let
+ * go, the one whose loss leaves the most different questions proven, the vaguest first. The list never proves fewer
+ * questions than before; if no choice proves more, it is kept as it was.
+ */
+function keepAnswers(keys, key) {
+  if (keys.length < ANSWER_CAP) return [...keys, key];
+  const all = [...keys, key];
+  let best = keys, bestN = provenQuestions(keys), bestVague = -1;
+  for (let i = 0; i < all.length; i++) {
+    const rest = all.filter((_, j) => j !== i);
+    const n = provenQuestions(rest), vague = vagueness(all[i]);
+    if (n > bestN || (n === bestN && best !== keys && vague > bestVague)) { best = rest; bestN = n; bestVague = vague; }
+  }
+  return best;
+}
+
 function addEvidence(objIds, kind, source, key) {
   const raised = new Map(); // new level -> objective ids
   for (const id of objIds) {
@@ -146,7 +168,7 @@ function addEvidence(objIds, kind, source, key) {
     e.v = 1;
     if (kind === 'p') e.p = 1;
     else if (kind === 'w') e.w = (e.w || 0) + 1;
-    else if (kind === 'c') { e.c ||= []; if (!e.c.includes(key) && e.c.length < 3) e.c.push(key); }
+    else if (kind === 'c') { e.c ||= []; if (!e.c.includes(key)) e.c = keepAnswers(e.c, key); }
     const after = levelOf(e);
     state.mastery[id] = after;
     if (after > before) { if (!raised.has(after)) raised.set(after, []); raised.get(after).push(id); }
