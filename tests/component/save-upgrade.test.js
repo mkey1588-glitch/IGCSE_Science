@@ -243,6 +243,85 @@ describe('saves from before Round 1 (format 1) and Round 1 copies of them, captu
   });
 });
 
+describe('a migrated save whose answer slots are full of inherited evidence still earns mastery from distinct new answers', () => {
+  const { save: CAPTURE } = LEGACY.preRound1RepeatedInRound1;
+  const OLD_KEY = CAPTURE.evidence['P1.4.1'].c[1]; // the Round 1 random key
+  const keyOf = async (m, V) => { const q = await import('../../src/data/questions.js'); return q.generatedId('P1.4', stone(m, V)); };
+  const keys = (ctx) => BOTH.map((o) => ctx.state.evidence[o].c);
+
+  it('the unmodified capture: the identical 24 g / 10 cm³ question stays Practised, a distinct one gives Mastered; 95 → 105 → 115 XP, kept through a cold reload', async () => {
+    const K24 = await keyOf(24, 10), K270 = await keyOf(270, 20);
+    const { ctx, ui } = await boot(CAPTURE);
+    expect(ctx.state.xp).toBe(95);
+    expect(levels(ctx)).toEqual([2, 2]);
+    seedRandom(41);
+    await answerStones(ui, [[24, 10]]);
+    expect(ctx.state.xp).toBe(105);
+    expect(keys(ctx)).toEqual([['v1-answer', OLD_KEY, K24], ['v1-answer', OLD_KEY, K24]]); // the old capacity, full
+    expect(levels(ctx)).toEqual([2, 2]);
+    await answerStones(ui, [[270, 20]]);
+    expect(ctx.state.xp).toBe(115);
+    // the vaguest inherited key makes room; both identifiable current answers are kept, and the list stays bounded
+    expect(keys(ctx)).toEqual([[OLD_KEY, K24, K270], [OLD_KEY, K24, K270]]);
+    expect(levels(ctx)).toEqual([3, 3]);
+    expect(derived(ctx)).toEqual([3, 3]);
+    expect(ctx.state.quests).toEqual(CAPTURE.quests);
+    const again = await boot();
+    expect(levels(again.ctx)).toEqual([3, 3]);
+    expect(derived(again.ctx)).toEqual([3, 3]);
+    expect(keys(again.ctx)).toEqual([[OLD_KEY, K24, K270], [OLD_KEY, K24, K270]]);
+    expect(again.ctx.state.xp).toBe(115);
+    expect(again.ctx.state.quests).toEqual(CAPTURE.quests);
+    expect(again.ctx.game.quests.status('q_first_day')).toBe('active');
+    expect(again.ctx.state.achievements).toEqual(CAPTURE.achievements);
+    expect(again.ctx.state.settings).toEqual(CAPTURE.settings);
+  });
+
+  it('the unmodified capture: the identical question answered again never promotes, nor grows the list', async () => {
+    const { ctx, ui } = await boot(CAPTURE);
+    seedRandom(42);
+    await answerStones(ui, [[24, 10]]);
+    const after = keys(ctx);
+    await answerStones(ui, [[24, 10]]);
+    expect(keys(ctx)).toEqual(after);
+    expect(levels(ctx)).toEqual([2, 2]);
+    expect(ctx.state.xp).toBe(115); // each right answer still earns its XP
+    const again = await boot();
+    expect(levels(again.ctx)).toEqual([2, 2]);
+  });
+
+  it('a format 2 save already written in the saturated state recovers: the identical question stays Practised, a distinct one gives Mastered', async () => {
+    const K24 = await keyOf(24, 10);
+    const saturated = structuredClone(CAPTURE);
+    saturated.xp = 115;
+    for (const o of BOTH) { saturated.evidence[o].c = ['v1-answer', OLD_KEY, K24]; saturated.mastery[o] = 2; } // a distinct answer the earlier build dropped
+    const { ctx, ui } = await boot(saturated);
+    expect(levels(ctx)).toEqual([2, 2]);
+    seedRandom(43);
+    await answerStones(ui, [[24, 10]]); // negative: the same stable item again
+    expect(keys(ctx)).toEqual([saturated.evidence['P1.4.1'].c, saturated.evidence['P1.4.2'].c]);
+    expect(levels(ctx)).toEqual([2, 2]);
+    await answerStones(ui, [[54, 20]]); // a further, distinct answer
+    expect(levels(ctx)).toEqual([3, 3]);
+    expect(ctx.state.xp).toBe(135);
+    const again = await boot();
+    expect(levels(again.ctx)).toEqual([3, 3]);
+    expect(again.ctx.state.evidence['P1.4.1'].c).toHaveLength(3);
+    expect(again.ctx.state.quests).toEqual(saturated.quests);
+  });
+
+  it('existing Mastered evidence is never weakened when the slots are full', async () => {
+    const full = structuredClone(LEGACY.round1.save);
+    for (const o of BOTH) full.evidence[o].c = ['gen-P1.4-0.1', 'gen-P1.4-0.2', 'gen-P1.4-0.3']; // Round 1: three questions
+    const { ctx, ui } = await boot(full);
+    expect(levels(ctx)).toEqual([3, 3]);
+    seedRandom(44);
+    await answerStones(ui, [[24, 10]]);
+    expect(keys(ctx)).toEqual([full.evidence['P1.4.1'].c, full.evidence['P1.4.2'].c]); // nothing better to keep
+    expect(levels(ctx)).toEqual([3, 3]);
+  });
+});
+
 describe('a new profile: a stable generated question is one item, across reloads', () => {
   it('the same question answered before and after a reload stays practised; a different one then gives mastery', async () => {
     const first = await newPlayer();

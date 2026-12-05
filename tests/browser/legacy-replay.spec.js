@@ -73,3 +73,59 @@ for (const [name, what] of [
     console.log(`${name}: identical question drawn after ${draws + 1} practice quizzes`);
   });
 }
+
+/** Practice from the open Codex page until the wanted stone question is drawn, then answer it by keyboard: number, Enter, Escape. */
+async function answerStoneByKeyboard(page, text, answer) {
+  let draws = 0;
+  for (; draws < 3000; draws++) {
+    await page.getByRole('button', { name: /Practise this topic/ }).click();
+    if ((await page.locator('.quiz .q').innerText()).trim() === text) break;
+    await page.keyboard.press('Escape');
+  }
+  await expect(page.locator('.quiz input')).toBeFocused();
+  await page.keyboard.type(answer);
+  await page.keyboard.press('Enter');
+  await expect(page.locator('.quiz .expl')).toContainText('Correct');
+  await page.keyboard.press('Escape');
+  await expect(page.locator('.quiz')).toHaveCount(0);
+  return draws + 1;
+}
+
+test('legacy replay, a pre-Round 1 save answered again in Round 1: the identical question stays Practised, a distinct one then gives Mastered, kept after a reload', async ({ page }) => {
+  test.setTimeout(300_000);
+  const { save: legacy } = LEGACY.preRound1RepeatedInRound1;
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('catalyst.save.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(legacy));
+  await boot(page);
+  await continueToWorld(page);
+  await openDensityInCodex(page);
+  expect(await shownLevels(page)).toEqual([2, 2]);
+  expect((await save(page)).xp).toBe(95);
+
+  await answerStoneByKeyboard(page, STONE, '2.4');
+  await expect.poll(() => shownLevels(page)).toEqual([2, 2]);
+  const first = await save(page);
+  expect(first.xp).toBe(105);
+  expect(first.evidence['P1.4.1'].c).toEqual(['v1-answer', legacy.evidence['P1.4.1'].c[1], expect.stringMatching(/^gen:P1\.4:/)]);
+
+  await answerStoneByKeyboard(page, 'A stone has a mass of 270 g and displaces 20 cm³ of water. Calculate its density.', '13.5');
+  await expect.poll(() => shownLevels(page)).toEqual([3, 3]);
+  const second = await save(page);
+  expect(second.xp).toBe(115);
+  expect([second.mastery['P1.4.1'], second.mastery['P1.4.2']]).toEqual([3, 3]);
+  expect(second.evidence['P1.4.1'].c).toHaveLength(3);
+  expect(second.evidence['P1.4.1'].c).not.toContain('v1-answer');
+  expect(second.quests.q_first_day).toMatchObject({ status: 'active', step: 1 });
+
+  await page.reload();
+  await page.waitForFunction(() => window.CATALYST?.mode === 'title', null, { timeout: 60_000 });
+  await continueToWorld(page);
+  await openDensityInCodex(page);
+  expect(await shownLevels(page)).toEqual([3, 3]);
+  const reloaded = await save(page);
+  expect(reloaded.xp).toBe(115);
+  expect(reloaded.evidence['P1.4.1'].c).toEqual(second.evidence['P1.4.1'].c);
+  expect(reloaded.quests.q_first_day).toMatchObject({ status: 'active', step: 1 });
+  expect(errors).toEqual([]);
+});
