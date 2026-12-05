@@ -93,7 +93,14 @@ export function openCodex(ui, subId = null, tab = null) {
       W.quests.slice(0, 4).forEach((q) => where.append(h('button', { class: 'btn small', onClick: () => { ui.closeAllModals(); ui.openQuestLog(q.id); } }, `📜 ${q.title}`)));
       W.pois.slice(0, 4).forEach((p) => where.append(h('span', { class: 'chip' }, `◈ ${p.title} · ${ZONE[p.zone].name}`)));
       right.append(h('div', { class: 'eyebrow', style: { marginTop: '18px' } }, 'Learn it on Brightwater'), where);
-      right.append(h('div', { class: 'row', style: { marginTop: '10px' } }, h('button', { class: 'btn small primary', onClick: () => ui.quiz({ title: `Practice · ${st.id} ${st.title}`, subs: [st.id], n: 3 }).then(() => drawLesson()) }, '🎯 Practise this topic')));
+      // A closed quiz gives focus back to this button; the redraw that shows any new levels replaces the button, so
+      // the new one takes the focus over
+      const practise = h('button', { class: 'btn small primary cx-practise', onClick: () => ui.quiz({ title: `Practice · ${st.id} ${st.title}`, subs: [st.id], n: 3 }).then(() => {
+        const focused = document.activeElement === practise;
+        drawLesson();
+        if (focused) right.querySelector('.cx-practise')?.focus({ preventScroll: true });
+      }) }, '🎯 Practise this topic');
+      right.append(h('div', { class: 'row', style: { marginTop: '10px' } }, practise));
       const list = h('div', { class: 'obj-list' });
       for (const o of st.objectives) {
         const ok = tierOK(o.id);

@@ -70,7 +70,12 @@ export function runQuiz(ui, { title = 'Challenge', subs, n = 3, pass = null, int
         };
         // cancel the key: submitting moves focus to Next, and the browser would otherwise deliver this
         // Enter's keypress to it too, skipping straight past the feedback
-        inp.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); submit(); } });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') { e.preventDefault(); submit(); }
+          // The game's Escape key leaves text fields alone (they keep their letters), so the number box closes its
+          // own quiz, as the ✕ button does: only this quiz, nothing answered, focus back where it was opened from
+          else if (e.key === 'Escape' && !e.isComposing) { e.preventDefault(); e.stopPropagation(); m.close(); }
+        });
         card.append(h('div', { class: 'num' }, inp, q.unit ? h('span', { class: 'muted' }, q.unit) : null, go));
         setTimeout(() => inp.focus(), 60);
       }

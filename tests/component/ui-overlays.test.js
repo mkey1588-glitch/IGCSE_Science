@@ -1,5 +1,7 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
-import { freshGame } from './helpers/harness.js';
+import { freshGame, flush, seedRandom } from './helpers/harness.js';
+// a save written by the Round 1 build (097449e) while played in Chrome: see tools/capture-legacy-saves.spec.js
+import LEGACY from './fixtures/legacy-saves.json';
 
 async function realUI(opts) {
   const ctx = await freshGame(opts);
@@ -74,6 +76,99 @@ describe('quiz number answers with the keyboard', () => {
     expect(card.querySelector('.expl').classList.contains('hidden')).toBe(false);
     expect(card.querySelector('.expl').textContent).toMatch(/Correct/);
     expect(document.activeElement.textContent).toMatch(/See results/);
+    void ctx;
+  });
+});
+
+describe('Escape in a practice quiz opened from the Codex (Round 1 save)', () => {
+  /** A returning learner with a Round 1 save opens Codex → P1.4 Density; `practise()` is its launch button. */
+  async function densityInCodex() {
+    localStorage.clear();
+    localStorage.setItem('catalyst.save.v1', JSON.stringify(LEGACY.round1.save));
+    const ctx = await freshGame({ keepSave: true });
+    const { UI } = await import('../../src/ui/ui.js');
+    const ui = new UI(ctx.uiRoot);
+    ctx.game.ui = ui;
+    ui.openCodex();
+    const search = document.querySelector('.search input');
+    search.value = 'P1.4';
+    search.dispatchEvent(new Event('input', { bubbles: true }));
+    [...document.querySelectorAll('.cx-sub')].find((s) => s.textContent.includes('P1.4')).click();
+    const practise = () => [...document.querySelectorAll('button')].find((b) => b.textContent.includes('Practise this topic'));
+    return { ctx, ui, practise };
+  }
+  const snapshot = (s) => JSON.stringify({ xp: s.xp, mastery: s.mastery, evidence: s.evidence, stats: s.stats });
+  const escape = (target) => { const ev = new KeyboardEvent('keydown', { key: 'Escape', code: 'Escape', bubbles: true, cancelable: true }); target.dispatchEvent(ev); return ev; };
+  const settle = () => new Promise((r) => setTimeout(r, 80)); // the quiz puts focus in its number box after 60 ms
+
+  /** Open practice quizzes from the focused launch button until the first question has a number box. */
+  async function openNumberQuiz(practise, ui) {
+    for (let i = 0; i < 100; i++) {
+      practise().focus();
+      practise().click();
+      await settle();
+      if (document.querySelector('.quiz input')) return;
+      ui.closeTopModal();
+      await flush();
+    }
+    throw new Error('no number question drawn');
+  }
+  /** A fresh profile whose first practice quiz opens on an answer-option question (a fixed question sits out later draws). */
+  async function optionQuiz() {
+    for (let seed = 1; seed < 60; seed++) {
+      const env = await densityInCodex();
+      seedRandom(seed);
+      env.practise().focus();
+      env.practise().click();
+      await settle();
+      if (document.querySelector('.quiz .opt') && !document.querySelector('.quiz input')) return env;
+    }
+    throw new Error('no option question drawn first');
+  }
+
+  it('Escape in the number box closes only the quiz, gives focus back to Practise this topic, and changes no XP or mastery', async () => {
+    const { ctx, ui, practise } = await densityInCodex();
+    const before = snapshot(ctx.state);
+    await openNumberQuiz(practise, ui);
+    const inp = document.querySelector('.quiz input');
+    expect(document.activeElement).toBe(inp);
+    inp.value = '9'; // typed but not submitted
+    const ev = escape(inp);
+    await flush();
+    expect(document.querySelector('.quiz')).toBeNull();
+    expect(document.querySelectorAll('.modal-back')).toHaveLength(1); // the Codex is still open
+    expect(document.querySelector('.cx-sub.on').textContent).toContain('P1.4');
+    expect(document.activeElement).toBe(practise());
+    expect(ev.defaultPrevented).toBe(true);
+    expect(snapshot(ctx.state)).toBe(before);
+  });
+
+  it('Escape on an answer option also closes only the quiz and gives focus back to Practise this topic', async () => {
+    const { ctx, practise } = await optionQuiz();
+    const before = snapshot(ctx.state);
+    expect(document.activeElement.classList.contains('opt')).toBe(true);
+    escape(document.activeElement);
+    await flush();
+    expect(document.querySelector('.quiz')).toBeNull();
+    expect(document.querySelectorAll('.modal-back')).toHaveLength(1);
+    expect(document.activeElement).toBe(practise());
+    expect(snapshot(ctx.state)).toBe(before);
+  });
+
+  it('Enter in the number box still submits and keeps the feedback on screen', async () => {
+    const { ctx, ui, practise } = await densityInCodex();
+    await openNumberQuiz(practise, ui);
+    const card = document.querySelector('.quiz');
+    const m = card.querySelector('.q').textContent.match(/mass of (\d+) g and displaces (\d+) cm³/);
+    const inp = card.querySelector('input');
+    inp.value = String(+m[1] / +m[2]);
+    const ev = new KeyboardEvent('keydown', { key: 'Enter', code: 'Enter', bubbles: true, cancelable: true });
+    inp.dispatchEvent(ev);
+    expect(ev.defaultPrevented).toBe(true);
+    expect(card.querySelector('.expl').classList.contains('hidden')).toBe(false);
+    expect(card.querySelector('.expl').textContent).toMatch(/Correct/);
+    expect(document.activeElement.textContent).toMatch(/Next question/);
+    expect(document.querySelector('.quiz')).not.toBeNull(); // Enter does not close it
     void ctx;
   });
 });
