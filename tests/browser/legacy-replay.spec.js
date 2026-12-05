@@ -129,3 +129,57 @@ test('legacy replay, a pre-Round 1 save answered again in Round 1: the identical
   expect(reloaded.quests.q_first_day).toMatchObject({ status: 'active', step: 1 });
   expect(errors).toEqual([]);
 });
+
+test('legacy replay, a Round 1 save whose answer slots hold three random keys: two different answers are both kept, Mastered and 85 → 95 → 105 XP, kept after a reload', async ({ page }) => {
+  test.setTimeout(400_000);
+  const legacy = structuredClone(LEGACY.round1.save);
+  const OLD = ['gen-P1.4-0.11', 'gen-P1.4-0.22', 'gen-P1.4-0.33'];
+  for (const o of ['P1.4.1', 'P1.4.2']) { legacy.evidence[o].c = [...OLD]; legacy.mastery[o] = 3; }
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  await page.addInitScript((s) => { if (!sessionStorage.getItem('seeded')) { localStorage.setItem('catalyst.save.v1', s); sessionStorage.setItem('seeded', '1'); } }, JSON.stringify(legacy));
+  await boot(page);
+  await continueToWorld(page);
+  await openDensityInCodex(page);
+  expect(await shownLevels(page)).toEqual([3, 3]);
+  expect((await save(page)).xp).toBe(85);
+  const stable = (c) => c.filter((k) => /^gen:P1\.4:/.test(k));
+
+  await answerStoneByKeyboard(page, 'A stone has a mass of 540 g and displaces 10 cm³ of water. Calculate its density.', '54');
+  await expect.poll(() => shownLevels(page)).toEqual([3, 3]);
+  const first = await save(page);
+  expect(first.xp).toBe(95);
+  for (const o of ['P1.4.1', 'P1.4.2']) { expect(first.evidence[o].c).toHaveLength(3); expect(stable(first.evidence[o].c)).toHaveLength(1); }
+
+  await answerStoneByKeyboard(page, 'A stone has a mass of 135 g and displaces 10 cm³ of water. Calculate its density.', '13.5');
+  await expect.poll(() => shownLevels(page)).toEqual([3, 3]);
+  const second = await save(page);
+  expect(second.xp).toBe(105);
+  for (const o of ['P1.4.1', 'P1.4.2']) {
+    const c = second.evidence[o].c;
+    expect(c).toHaveLength(3);
+    expect(new Set(stable(c)).size).toBe(2); // both current answers, distinct
+    expect(second.mastery[o]).toBe(3);
+  }
+  expect(second.quests.q_first_day).toMatchObject({ status: 'active', step: 1 });
+
+  await page.reload();
+  await page.waitForFunction(() => window.CATALYST?.mode === 'title', null, { timeout: 60_000 });
+  await continueToWorld(page);
+  await openDensityInCodex(page);
+  expect(await shownLevels(page)).toEqual([3, 3]);
+  const reloaded = await save(page);
+  expect(reloaded.xp).toBe(105);
+  expect(reloaded.evidence['P1.4.1'].c).toEqual(second.evidence['P1.4.1'].c);
+  expect(reloaded.evidence['P1.4.2'].c).toEqual(second.evidence['P1.4.2'].c);
+  expect(reloaded.quests.q_first_day).toMatchObject({ status: 'active', step: 1 });
+
+  // one of the two items again: still one saved key for it, and the usual 10 XP
+  await answerStoneByKeyboard(page, 'A stone has a mass of 540 g and displaces 10 cm³ of water. Calculate its density.', '54');
+  const repeated = await save(page);
+  expect(repeated.xp).toBe(115);
+  expect(repeated.evidence['P1.4.1'].c).toEqual(second.evidence['P1.4.1'].c);
+  expect(repeated.evidence['P1.4.2'].c).toEqual(second.evidence['P1.4.2'].c);
+  expect([repeated.mastery['P1.4.1'], repeated.mastery['P1.4.2']]).toEqual([3, 3]);
+  expect(errors).toEqual([]);
+});

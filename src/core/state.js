@@ -144,18 +144,22 @@ const vagueness = (k) => (k === V1_ANSWER ? 2 : OLD_GEN.test(k) ? 1 : 0);
 /**
  * The answer keys to keep once `key`, a question not answered right before, is answered right. Below the cap it is
  * added. At the cap, an earlier build may have filled the list with keys that cannot say which question they were
- * (a version 1 answer, Round 1 random keys), so a new identifiable answer must not simply be dropped: one key is let
- * go, the one whose loss leaves the most different questions proven, the vaguest first. The list never proves fewer
- * questions than before; if no choice proves more, it is kept as it was.
+ * (a version 1 answer, Round 1 random keys), so a new identifiable answer must not simply be dropped. One key is let
+ * go when its loss either proves more different questions, or swaps a vaguer key for the clearer new answer; either
+ * way the objective keeps the level it has earned (`practical` counts toward it as usual). Among those choices the one
+ * proving the most questions wins, the vaguest key first. If there is no such choice the list is kept as it was.
  */
-function keepAnswers(keys, key) {
+function keepAnswers(keys, key, practical) {
   if (keys.length < ANSWER_CAP) return [...keys, key];
   const all = [...keys, key];
-  let best = keys, bestN = provenQuestions(keys), bestVague = -1;
+  const earned = levelOf({ c: keys, p: practical }), had = provenQuestions(keys), clear = vagueness(key);
+  let best = keys, bestN = -1, bestVague = -1;
   for (let i = 0; i < all.length; i++) {
     const rest = all.filter((_, j) => j !== i);
     const n = provenQuestions(rest), vague = vagueness(all[i]);
-    if (n > bestN || (n === bestN && best !== keys && vague > bestVague)) { best = rest; bestN = n; bestVague = vague; }
+    if (levelOf({ c: rest, p: practical }) < earned) continue; // never weaken what was earned
+    if (!(n > had || vague > clear)) continue; // only for more proof, or a clearer key in place of a vaguer one
+    if (n > bestN || (n === bestN && vague > bestVague)) { best = rest; bestN = n; bestVague = vague; }
   }
   return best;
 }
@@ -168,7 +172,7 @@ function addEvidence(objIds, kind, source, key) {
     e.v = 1;
     if (kind === 'p') e.p = 1;
     else if (kind === 'w') e.w = (e.w || 0) + 1;
-    else if (kind === 'c') { e.c ||= []; if (!e.c.includes(key)) e.c = keepAnswers(e.c, key); }
+    else if (kind === 'c') { e.c ||= []; if (!e.c.includes(key)) e.c = keepAnswers(e.c, key, e.p); }
     const after = levelOf(e);
     state.mastery[id] = after;
     if (after > before) { if (!raised.has(after)) raised.set(after, []); raised.get(after).push(id); }

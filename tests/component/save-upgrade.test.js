@@ -310,15 +310,110 @@ describe('a migrated save whose answer slots are full of inherited evidence stil
     expect(again.ctx.state.quests).toEqual(saturated.quests);
   });
 
-  it('existing Mastered evidence is never weakened when the slots are full', async () => {
-    const full = structuredClone(LEGACY.round1.save);
-    for (const o of BOTH) full.evidence[o].c = ['gen-P1.4-0.1', 'gen-P1.4-0.2', 'gen-P1.4-0.3']; // Round 1: three questions
-    const { ctx, ui } = await boot(full);
+  it('the old Mastered capture still becomes Mastered only from two genuinely different current answers', async () => {
+    const { ctx, ui } = await boot(CAPTURE);
+    seedRandom(45);
+    await answerStones(ui, [[24, 10]]); // may be the question answered before
+    expect(levels(ctx)).toEqual([2, 2]);
+    await answerStones(ui, [[540, 10]]);
     expect(levels(ctx)).toEqual([3, 3]);
-    seedRandom(44);
+  });
+});
+
+describe('a Round 1 save whose answer slots are full of random generated keys keeps the learner\'s new, identifiable answers', () => {
+  const OLD = ['gen-P1.4-0.11', 'gen-P1.4-0.22', 'gen-P1.4-0.33']; // three random keys, as Round 1 could store them
+  const keyOf = async (m, V) => { const q = await import('../../src/data/questions.js'); return q.generatedId('P1.4', stone(m, V)); };
+  const keys = (ctx) => BOTH.map((o) => ctx.state.evidence[o].c);
+  const filled = () => {
+    const save = structuredClone(LEGACY.round1.save);
+    for (const o of BOTH) { save.evidence[o].c = [...OLD]; save.mastery[o] = 3; }
+    return save;
+  };
+
+  it('two different current answers are both kept for both objectives; Mastered and 85 → 95 → 105 XP, kept through a cold reload', async () => {
+    const K540 = await keyOf(540, 10), K135 = await keyOf(135, 10);
+    const save = filled();
+    const { ctx, ui } = await boot(save);
+    expect(ctx.state.xp).toBe(85);
+    expect(levels(ctx)).toEqual([3, 3]);
+    seedRandom(51);
+    await answerStones(ui, [[540, 10]]);
+    expect(ctx.state.xp).toBe(95);
+    expect(levels(ctx)).toEqual([3, 3]);
+    for (const c of keys(ctx)) { expect(c).toHaveLength(3); expect(c).toContain(K540); }
+    await answerStones(ui, [[135, 10]]);
+    expect(ctx.state.xp).toBe(105);
+    expect(levels(ctx)).toEqual([3, 3]);
+    expect(derived(ctx)).toEqual([3, 3]);
+    for (const c of keys(ctx)) {
+      expect(c).toHaveLength(3); // the existing capacity
+      expect(c).toEqual(expect.arrayContaining([K540, K135]));
+      expect(c.filter((k) => k.startsWith('gen-P1.4-'))).toHaveLength(1);
+    }
+    expect(K540).not.toBe(K135);
+    const again = await boot();
+    expect(levels(again.ctx)).toEqual([3, 3]);
+    expect(derived(again.ctx)).toEqual([3, 3]);
+    expect(keys(again.ctx)).toEqual(keys(ctx));
+    expect(again.ctx.state.xp).toBe(105);
+    expect(again.ctx.state.quests).toEqual(save.quests);
+    expect(again.ctx.state.settings).toEqual(save.settings);
+    expect(again.ctx.state.links).toEqual(save.links);
+    expect(again.ctx.state.achievements).toEqual(save.achievements);
+  });
+
+  it('the same item answered again is one saved key and earns the usual XP', async () => {
+    const K540 = await keyOf(540, 10);
+    const { ctx, ui } = await boot(filled());
+    seedRandom(52);
+    await answerStones(ui, [[540, 10]]);
+    const after = keys(ctx);
+    await answerStones(ui, [[540, 10]]);
+    expect(keys(ctx)).toEqual(after);
+    for (const c of keys(ctx)) expect(c.filter((k) => k === K540)).toHaveLength(1);
+    expect(levels(ctx)).toEqual([3, 3]);
+    expect(ctx.state.xp).toBe(105);
+    const again = await boot();
+    expect(keys(again.ctx)).toEqual(after);
+    expect(levels(again.ctx)).toEqual([3, 3]);
+  });
+
+  it('a full list with identifiable bank and lab keys and practical work keeps them, and its mastery, through a new answer and a reload', async () => {
+    const { QUESTIONS } = await import('../../src/data/questions.js');
+    const bankKey = QUESTIONS.find((q) => q.q === BANK[0]).id;
+    const labKey = 'lab:density:How do you find the volume of an irregular stone?';
+    const K24 = await keyOf(24, 10);
+    const save = structuredClone(LEGACY.round1.save);
+    save.evidence['P1.4.2'] = { v: 1, p: 1, c: [bankKey, labKey, 'gen-P1.4-0.11'] }; save.mastery['P1.4.2'] = 3;
+    save.evidence['P1.4.1'] = { v: 1, p: 1, c: ['gen-P1.4-0.11', 'gen-P1.4-0.22', 'gen-P1.4-0.33'] }; save.mastery['P1.4.1'] = 3;
+    const { ctx, ui } = await boot(save);
+    expect(levels(ctx)).toEqual([3, 3]);
+    seedRandom(53);
     await answerStones(ui, [[24, 10]]);
-    expect(keys(ctx)).toEqual([full.evidence['P1.4.1'].c, full.evidence['P1.4.2'].c]); // nothing better to keep
+    expect(ctx.state.evidence['P1.4.2'].c).toEqual([bankKey, labKey, K24]); // the random key makes room; identifiable keys stay
+    expect(ctx.state.evidence['P1.4.1'].c).toHaveLength(3);
+    expect(ctx.state.evidence['P1.4.1'].c).toContain(K24);
     expect(levels(ctx)).toEqual([3, 3]);
+    const again = await boot();
+    expect(levels(again.ctx)).toEqual([3, 3]);
+    expect(derived(again.ctx)).toEqual([3, 3]);
+    expect(again.ctx.state.evidence['P1.4.2']).toMatchObject({ p: 1, c: [bankKey, labKey, K24] });
+  });
+
+  it('Round 1 controls are unchanged: one random key, then a distinct current answer gives Mastered at 85 → 95 → 105 XP; a duplicate stays Practised', async () => {
+    const { save } = LEGACY.round1;
+    const { ctx, ui } = await boot(save);
+    expect(ctx.state.xp).toBe(85);
+    expect(levels(ctx)).toEqual([2, 2]);
+    seedRandom(54);
+    await answerStones(ui, [[540, 10]]);
+    expect(ctx.state.xp).toBe(95);
+    expect(levels(ctx)).toEqual([2, 2]);
+    await answerStones(ui, [[540, 10]]); // the same stable item
+    expect(levels(ctx)).toEqual([2, 2]);
+    await answerStones(ui, [[135, 10]]);
+    expect(levels(ctx)).toEqual([3, 3]);
+    expect(ctx.state.xp).toBe(115);
   });
 });
 
